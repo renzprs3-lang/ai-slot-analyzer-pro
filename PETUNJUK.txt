@@ -1,0 +1,26 @@
+AI SLOT ANALYZER PRO V5 — PETUNJUK PEMASANGAN
+
+PENTING: V5 membutuhkan Supabase agar login dan penyimpanan online aktif.
+1. Buka project Supabase yang memang ingin dipakai.
+2. Buka SQL Editor, tempel seluruh isi schema.sql, lalu Run.
+3. Buka Project Settings > API. Salin Project URL dan anon/public key.
+4. Buka index.html dengan editor teks (misalnya Acode).
+5. Cari:
+   const SUPABASE_URL='ISI_SUPABASE_PROJECT_URL';
+   const SUPABASE_ANON_KEY='ISI_SUPABASE_ANON_KEY';
+   Ganti nilai di dalam tanda petik dengan URL dan anon key project milikmu.
+   Jangan pernah menaruh service_role key di website.
+6. Simpan index.html. Upload index.html ke Netlify Drop.
+7. Buka website baru. Daftar akun, lalu login.
+8. Untuk menjadikan akunmu admin katalog: di Supabase > Authentication > Users,
+   salin UUID akun. Jalankan SQL:
+   insert into public.slot_admins(user_id) values ('UUID-AKUN-ADMIN');
+   Ganti teks UUID dengan UUID asli. Jangan bagikan UUID, key, atau kata sandi di chat.
+9. Login ulang. Menu Admin akan muncul untuk akun yang didaftarkan.
+
+Catatan:
+- Data sesi disimpan online per akun melalui Row Level Security.
+- Katalog dapat dibaca pengguna; hanya akun pada slot_admins dapat menambah game.
+- V5 tidak terhubung ke operator slot dan tidak membaca hasil putaran.
+- Statistik hanya merangkum data yang dimasukkan pengguna, bukan prediksi kemenangan/RTP aktual.
+- Jika Supabase email confirmation aktif, pengguna mungkin perlu klik tautan konfirmasi email.
