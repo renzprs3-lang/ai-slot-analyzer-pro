@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI SLOT ANALYZER PRO V5.1</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#08111f;--panel:#111c30;--line:#263750;--text:#edf4ff;--muted:#9aaac0;--cyan:#54e4e0;--green:#42d6a4;--red:#ff6682}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,Arial}
+header{padding:22px 16px;text-align:center;background:#0b1729;border-bottom:1px solid var(--line)}
+header small{letter-spacing:3px;color:var(--cyan);font-weight:800}h1{font-size:23px;margin:6px 0}header p,.muted,.status{color:var(--muted)}
+main{max-width:1000px;margin:auto;padding:16px}.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0}
+label{display:block;margin:12px 0 6px;color:#c3d0e2}input,select,textarea{width:100%;padding:12px;background:#081321;color:var(--text);border:1px solid var(--line);border-radius:11px;font:inherit}
+textarea{min-height:75px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+button{cursor:pointer;border:1px solid var(--line);background:#17243a;color:var(--text);padding:11px 14px;border-radius:11px;font-weight:700;margin:5px 4px 0 0}
+.primary{background:var(--green);color:#06221d;border-color:var(--green)}.danger{background:#401c2a;color:#ffb5c3}
+.hidden{display:none}.tabs{display:flex;gap:7px;overflow:auto;padding:8px 0}.tabs button{white-space:nowrap}.tabs button.active{background:var(--green);color:#06221d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.stat span{display:block;color:var(--muted);font-size:14px}.stat b{display:block;font-size:23px;margin-top:5px}
+.hero{padding:20px;background:linear-gradient(120deg,#103c3a,#111c30);border:1px solid #22504e;border-radius:16px}
+.notice{padding:13px;border:1px solid #66542c;background:#2a2517;border-radius:12px;color:#f3d98e;margin:12px 0}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
+.good{color:var(--green)}.bad{color:var(--red)}footer{text-align:center;color:var(--muted);padding:22px}.status{font-size:13px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><small>AZKA DIGITAL TOOLS</small><h1>AI SLOT ANALYZER PRO <span style="color:var(--cyan)">V5.1</span></h1><p>Login • Database • Katalog • Statistik • Anggaran</p></header>
+<main>
+<section id="auth" class="panel">
+<h2>Akun pengguna</h2><p class="muted">Masuk atau daftar untuk menyimpan catatan pribadi secara online.</p>
+<label>Email</label><input id="email" type="email" autocomplete="email" placeholder="email@contoh.com">
+<label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter">
+<div class="row"><button class="primary" onclick="signIn()">Masuk</button><button onclick="signUp()">Daftar akun</button></div>
+<p id="authmsg" class="status">Memeriksa konfigurasi Supabase...</p>
+</section>
+<section id="app" class="hidden">
+<div class="panel row" style="align-items:center"><div><b id="who"></b><div class="status" id="role"></div></div><button class="danger" onclick="signOut()">Keluar</button></div>
+<nav class="tabs">
+<button class="active" onclick="tab('dash',this)">Dashboard</button><button onclick="tab('record',this)">Catat sesi</button><button onclick="tab('games',this)">Daftar game</button><button onclick="tab('history',this)">Riwayat</button><button id="adminTab" class="hidden" onclick="tab('admin',this)">Admin</button>
+</nav>
+<section id="dash" class="page"><div class="hero"><h2>Analisis dengan kepala dingin.</h2><p>Catatan ini hanya statistik dari data yang kamu masukkan, bukan prediksi putaran, jackpot, atau kemenangan.</p></div>
+<div class="grid"><div class="stat"><span>Total sesi</span><b id="n">0</b></div><div class="stat"><span>Total pengeluaran</span><b id="spent">Rp0</b></div><div class="stat"><span>Total kembali</span><b id="returned">Rp0</b></div><div class="stat"><span>Selisih</span><b id="net">Rp0</b></div></div>
+<div class="panel"><h3>Statistik per game</h3><div class="tablewrap"><table><thead><tr><th>Game</th><th>Sesi</th><th>Pengeluaran</th><th>Kembali</th><th>Selisih</th></tr></thead><tbody id="stats"></tbody></table></div></div></section>
+<section id="record" class="page hidden panel"><h2>Catat sesi</h2><label>Game</label><select id="game"></select><div class="row"><div><label>Pengeluaran (Rp)</label><input id="cost" type="number" min="0" inputmode="numeric"></div><div><label>Hasil kembali (Rp)</label><input id="back" type="number" min="0" inputmode="numeric"></div></div><label>Catatan opsional</label><textarea id="note"></textarea><button class="primary" onclick="saveSession()">Simpan sesi</button><p id="recordmsg" class="status"></p></section>
+<section id="games" class="page hidden panel"><h2>Katalog game</h2><p class="muted">Katalog hanya untuk mengelompokkan catatan; bukan indikator peluang.</p><div id="gamelist"></div></section>
+<section id="history" class="page hidden panel"><h2>Riwayat sesi</h2><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Game</th><th>Pengeluaran</th><th>Kembali</th><th>Selisih</th></tr></thead><tbody id="historyRows"></tbody></table></div><button onclick="loadData()">Muat ulang</button><button onclick="exportCSV()">Ekspor CSV</button></section>
+<section id="admin" class="page hidden panel"><h2>Admin katalog</h2><label>Nama game baru</label><input id="newgame" placeholder="Nama game"><button class="primary" onclick="addGame()">Tambah game</button><p id="adminmsg" class="status"></p></section>
+<div class="notice">Gunakan hanya uang hiburan yang sanggup hilang. Jangan gunakan uang kebutuhan, pinjaman, atau dana darurat.</div>
+</section>
+<footer>AI SLOT ANALYZER PRO V5.1 • Catatan pribadi, bukan alat prediksi.</footer>
+</main>
+<script>
+// Isi URL project dan Publishable key milikmu di bawah ini.
+// Gunakan Publishable/anon key, JANGAN gunakan service_role atau secret key.
+const SUPABASE_URL='https://donxltadyqyrfyryczup.supabase.co';
+const SUPABASE_ANON_KEY='TEMPEL_PUBLISHABLE_KEY_KAMU_DI_SINI';
+
+let sb=null,user=null,isAdmin=false,games=[],sessions=[];
+const $=id=>document.getElementById(id);
+const money=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+function showAuthMessage(msg,isError=false){$('authmsg').textContent=msg;$('authmsg').className='status '+(isError?'bad':'good')}
+function init(){
+ if(!SUPABASE_URL.startsWith('https://')||SUPABASE_URL.includes('ISI_')||!SUPABASE_ANON_KEY||SUPABASE_ANON_KEY.includes('TEMPEL_')){
+  showAuthMessage('Konfigurasi belum lengkap. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di bagian bawah file.',true);return;
+ }
+ if(!window.supabase){showAuthMessage('Library Supabase gagal dimuat. Periksa koneksi internet lalu refresh.',true);return}
+ try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);showAuthMessage('Konfigurasi terisi. Menghubungkan ke Supabase...');}
+ catch(e){showAuthMessage('Gagal membuat koneksi: '+e.message,true);return}
+ sb.auth.getSession().then(({data,error})=>{
+  if(error){showAuthMessage('Gagal memeriksa sesi: '+error.message,true);return}
+  if(data.session){user=data.session.user;afterLogin()}
+  else showAuthMessage('Supabase siap. Silakan masuk atau daftar akun.');
+ }).catch(e=>showAuthMessage('Koneksi gagal: '+e.message,true));
+ sb.auth.onAuthStateChange((_event,session)=>{
+  if(session){user=session.user;afterLogin()}
+  else{user=null;$('auth').classList.remove('hidden');$('app').classList.add('hidden')}
+ });
+}
+async function signIn(){
+ if(!sb)return showAuthMessage('Supabase belum siap. Periksa konfigurasi.',true);
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||!password)return showAuthMessage('Isi email dan kata sandi.',true);
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ showAuthMessage(error?'Login gagal: '+error.message:'Login berhasil.');
+}
+async function signUp(){
+ if(!sb)return showAuthMessage('Supabase belum siap. Periksa konfigurasi.',true);
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||!password)return showAuthMessage('Isi email dan kata sandi.',true);
+ if(password.length<6)return showAuthMessage('Kata sandi minimal 6 karakter.',true);
+ const {data,error}=await sb.auth.signUp({email,password});
+ if(error)return showAuthMessage('Pendaftaran gagal: '+error.message,true);
+ showAuthMessage(data.session?'Akun berhasil dibuat dan masuk.':'Pendaftaran dikirim. Periksa email jika konfirmasi diaktifkan.');
+}
+async function signOut(){if(sb)await sb.auth.signOut()}
+async function afterLogin(){
+ $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=user.email;
+ let {data,error}=await sb.from('slot_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+ isAdmin=!error&&!!data;$('adminTab').classList.toggle('hidden',!isAdmin);$('role').textContent=isAdmin?'Admin katalog':'Pengguna';
+ await loadData();
+}
+function tab(id,button){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));button.classList.add('active')}
+async function loadData(){
+ if(!sb||!user)return;
+ const [g,s]=await Promise.all([sb.from('slot_games').select('*').eq('active',true).order('name'),sb.from('slot_sessions').select('*').order('created_at',{ascending:false})]);
+ if(g.error||s.error){alert('Gagal memuat database: '+(g.error||s.error).message);return}
+ games=g.data||[];sessions=s.data||[];render();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ $('game').innerHTML=games.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ $('gamelist').innerHTML=games.map(x=>`<div class="panel">${esc(x.name)}</div>`).join('')||'Belum ada game aktif.';
+ const total=sessions.reduce((a,x)=>a+Number(x.amount_in),0),back=sessions.reduce((a,x)=>a+Number(x.amount_back),0);
+ $('n').textContent=sessions.length;$('spent').textContent=money(total);$('returned').textContent=money(back);$('net').textContent=money(back-total);$('net').className=back-total<0?'bad':'good';
+ $('stats').innerHTML=games.map(g=>{const a=sessions.filter(s=>s.game_id===g.id),c=a.reduce((v,s)=>v+Number(s.amount_in),0),b=a.reduce((v,s)=>v+Number(s.amount_back),0);return `<tr><td>${esc(g.name)}</td><td>${a.length}</td><td>${money(c)}</td><td>${money(b)}</td><td>${money(b-c)}</td></tr>`}).join('')||'<tr><td colspan="5">Belum ada data.</td></tr>';
+ $('historyRows').innerHTML=sessions.map(s=>`<tr><td>${new Date(s.created_at).toLocaleString('id-ID')}</td><td>${esc(games.find(g=>g.id===s.game_id)?.name||'Game')}</td><td>${money(s.amount_in)}</td><td>${money(s.amount_back)}</td><td>${money(Number(s.amount_back)-Number(s.amount_in))}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada catatan.</td></tr>';
+}
+async function saveSession(){
+ if(!sb||!user)return alert('Silakan masuk dahulu.');
+ const amount_in=Number($('cost').value),amount_back=Number($('back').value),game_id=$('game').value;
+ if(!game_id||$('cost').value===''||$('back').value===''||!Number.isFinite(amount_in)||!Number.isFinite(amount_back)||amount_in<0||amount_back<0)return alert('Isi game dan nominal dengan benar.');
+ const {error}=await sb.from('slot_sessions').insert({user_id:user.id,game_id,amount_in,amount_back,note:$('note').value.trim()});
+ $('recordmsg').textContent=error?'Gagal menyimpan: '+error.message:'Catatan tersimpan online.';
+ if(!error){$('cost').value='';$('back').value='';$('note').value='';await loadData()}
+}
+async function addGame(){
+ if(!isAdmin)return;
+ const name=$('newgame').value.trim();if(!name)return;
+ const {error}=await sb.from('slot_games').insert({name,active:true});
+ $('adminmsg').textContent=error?'Gagal menambah: '+error.message:'Game ditambahkan.';
+ if(!error){$('newgame').value='';await loadData()}
+}
+function exportCSV(){
+ const lines=[['tanggal','game','pengeluaran','kembali','selisih'],...sessions.map(s=>[s.created_at,games.find(g=>g.id===s.game_id)?.name||'',s.amount_in,s.amount_back,Number(s.amount_back)-Number(s.amount_in)])];
+ const csv=lines.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='riwayat-slot.csv';a.click();URL.revokeObjectURL(a.href);
+}
+init();
+</script>
+</body>
+</html>
