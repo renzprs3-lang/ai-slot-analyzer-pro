@@ -45,8 +45,8 @@
 <footer>AI SLOT ANALYZER PRO V5 • Catatan pribadi, bukan alat prediksi.</footer>
 </main>
 <script>
-const SUPABASE_URL='ISI_SUPABASE_PROJECT_URL';
-const SUPABASE_ANON_KEY='ISI_SUPABASE_ANON_KEY';
+const SUPABASE_URL='https://donxltadyqyrfyryczup.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_ZZX5wvG9IWx-EUf6gLjrbg_I19GzBNg';
 let sb=null,user=null,isAdmin=false,games=[],sessions=[];
 const $=id=>document.getElementById(id), money=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 function init(){if(SUPABASE_URL.startsWith('ISI_')||SUPABASE_ANON_KEY.startsWith('ISI_')){$('authmsg').textContent='Isi SUPABASE_URL dan SUPABASE_ANON_KEY di index.html setelah menjalankan schema.sql.';return}sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);sb.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;afterLogin()}});sb.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;afterLogin()}else{user=null;$('auth').classList.remove('hidden');$('app').classList.add('hidden')}})}
