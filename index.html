@@ -344,10 +344,18 @@ function navigateBrowser(url,save=true){
 }
 
 function googleSearch(){
- const q=$("browserAddress").value.trim();
- if(!q){$("browserStatus").textContent="Masukkan kata pencarian.";return}
- navigateBrowser("https://www.google.com/search?q="+encodeURIComponent(q));
+  const q = document.getElementById("browserAddress").value.trim();
+
+  if(!q){
+    alert("Masukkan kata pencarian terlebih dahulu.");
+    return;
+  }
+
+  const url = "https://www.google.com/search?q=" + encodeURIComponent(q);
+
+  window.open(url, "_blank");
 }
+ 
 
 function goAddress(){navigateBrowser($("browserAddress").value)}
 
