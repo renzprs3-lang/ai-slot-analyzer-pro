@@ -63,5 +63,16 @@ async function addGame(){if(!isAdmin)return;let name=$('newgame').value.trim();i
 function exportCSV(){let lines=[['tanggal','game','modal','kembali','selisih'],...sessions.map(s=>[s.created_at,games.find(g=>g.id===s.game_id)?.name||'',s.amount_in,s.amount_back,Number(s.amount_back)-Number(s.amount_in)])];let csv=lines.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='riwayat-slot.csv';a.click();URL.revokeObjectURL(a.href)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 init();
-  <scrip>
-</script></body></html>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", {
+      scope: "./"
+    })
+    .then(() => console.log("Service Worker aktif"))
+    .catch(err => console.error("Gagal:", err));
+  });
+}
+</script>
+</body>
+</html>
