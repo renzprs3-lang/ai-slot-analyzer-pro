@@ -1,79 +1,406 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7c3aed">
 <link rel="manifest" href="./manifest.json">
-<title>AI SLOT ANALYZER PRO V5</title>
+<title>AI SLOT ANALYZER PRO</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#08111f;--panel:#111c30;--line:#263750;--text:#edf4ff;--muted:#9aaac0;--cyan:#54e4e0;--green:#42d6a4;--red:#ff6682}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,Arial}header{padding:24px 18px;text-align:center;background:#0b1729;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}header small{letter-spacing:4px;color:var(--cyan);font-weight:800}h1{font-size:24px;margin:5px 0}header p{margin:0;color:var(--muted)}main{max-width:1000px;margin:auto;padding:16px}.tabs{display:flex;gap:8px;overflow:auto;padding:10px 0 16px}.tabs button,.btn{border:1px solid var(--line);background:#17243a;color:var(--text);padding:12px 16px;border-radius:13px;font-weight:700;white-space:nowrap}.tabs button.active,.primary{background:var(--green);color:#06221d;border-color:var(--green)}.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.stat span{display:block;color:var(--muted);font-size:14px}.stat b{display:block;font-size:25px;margin-top:6px}.muted{color:var(--muted)}label{display:block;color:#c3d0e2;margin:12px 0 6px}input,select,textarea{width:100%;padding:13px;background:#081321;color:var(--text);border:1px solid var(--line);border-radius:12px;font:inherit}textarea{min-height:75px}button{cursor:pointer}.btn{margin:6px 5px 0 0}.danger{background:#401c2a;color:#ffb5c3;border-color:#71334a}.good{color:var(--green)}.bad{color:var(--red)}.hidden{display:none}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}.tablewrap{overflow:auto}.notice{padding:13px;border:1px solid #66542c;background:#2a2517;border-radius:12px;color:#f3d98e;margin:12px 0}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.hero{padding:22px;background:linear-gradient(120deg,#103c3a,#111c30);border:1px solid #22504e;border-radius:18px}.status{font-size:13px;color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25px}
-</style></head>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1117;color:#f1f5f9;font-family:Arial,sans-serif}
+header{padding:18px;background:#171225;border-bottom:1px solid #39265b}
+h1{font-size:20px;margin:0;color:#c4a5ff}
+main{padding:14px;max-width:900px;margin:auto}
+.panel{background:#171e2b;border:1px solid #30394b;border-radius:13px;padding:15px;margin-bottom:14px}
+.hidden{display:none!important}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #46516a;border-radius:8px;background:#0d1420;color:white}
+button{padding:11px 14px;border:0;border-radius:8px;background:#30394b;color:white;margin:4px 2px;cursor:pointer}
+.primary{background:#7c3aed}
+.danger{background:#9f3030}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
+.tabs button{white-space:nowrap}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat div{background:#222c3e;padding:13px;border-radius:9px}
+.stat strong{display:block;font-size:20px;color:#c4a5ff;margin-top:7px}
+.muted{color:#9ca9bd;font-size:13px}
+.item{padding:12px 0;border-bottom:1px solid #30394b}
+iframe{width:100%;height:480px;border:1px solid #46516a;border-radius:10px;background:white}
+a{color:#c4a5ff}
+.status{font-size:13px;color:#fbbf24}
+</style>
+</head>
 <body>
-<header><small>AZKA DIGITAL TOOLS</small><h1>AI SLOT ANALYZER PRO <span style="color:var(--cyan)">V5</span></h1><p>Login • Database online • Katalog game • Statistik • Anggaran</p></header>
+<header>
+<h1>AI SLOT ANALYZER PRO</h1>
+<p class="muted">Pencatatan sesi dan pengelolaan anggaran</p>
+</header>
+
 <main>
 <section id="auth" class="panel">
-<h2>Akun pengguna</h2><p class="muted">Masuk atau buat akun untuk menyimpan catatan ke database online.</p>
-<label>Email</label><input id="email" type="email" autocomplete="email" placeholder="email@contoh.com">
-<label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter">
-<div class="row"><button class="btn primary" onclick="signIn()">Masuk</button><button class="btn" onclick="signUp()">Daftar akun</button></div>
-<p id="authmsg" class="status">Supabase belum dikonfigurasi.</p>
+<h2>Masuk akun</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button class="primary" onclick="login()">Login</button>
+<button onclick="register()">Daftar akun</button>
+<p id="authMsg" class="status"></p>
 </section>
-<section id="app" class="hidden">
-<div class="panel row" style="align-items:center"><div><b id="who"></b><div class="status" id="role"></div></div><button class="btn danger" onclick="signOut()">Keluar</button></div>
+
+<div id="app" class="hidden">
+<div class="panel">
+<div id="welcome">Akun pengguna</div>
+<button onclick="logout()">Keluar</button>
+</div>
+
 <nav class="tabs">
-<button class="active" data-tab="dash" onclick="tab('dash',this)">Dashboard</button>
-<button data-tab="record" onclick="tab('record',this)">Catat sesi</button>
-<button data-tab="games" onclick="tab('games',this)">Daftar game</button>
-<button data-tab="history" onclick="tab('history',this)">Riwayat</button>
-<button data-tab="admin" id="adminTab" class="hidden" onclick="tab('admin',this)">Admin</button>
+<button onclick="showPage('dashboard')">Dashboard</button>
+<button onclick="showPage('record')">Catat sesi</button>
+<button onclick="showPage('games')">Daftar game</button>
+<button onclick="showPage('history')">Riwayat</button>
+<button onclick="showPage('web')">Google & Browser</button>
+<button id="adminTab" class="hidden" onclick="showPage('admin')">Admin</button>
 </nav>
-<section id="dash" class="page">
-<div class="hero"><h2>Analisis dengan kepala dingin.</h2><p>Catat aktivitas dan evaluasi pengeluaran. Aplikasi ini tidak memprediksi putaran, jackpot, atau kemenangan.</p></div>
-<div class="grid"><div class="stat"><span>Total sesi</span><b id="n">0</b></div><div class="stat"><span>Total modal tercatat</span><b id="spent">Rp0</b></div><div class="stat"><span>Total kembali</span><b id="returned">Rp0</b></div><div class="stat"><span>Hasil bersih</span><b id="net">Rp0</b></div></div>
-<div class="panel"><h3>Statistik per game</h3><div class="tablewrap"><table><thead><tr><th>Game</th><th>Sesi</th><th>Modal</th><th>Kembali</th><th>Selisih</th></tr></thead><tbody id="stats"></tbody></table></div></div>
+
+<section id="dashboard" class="page">
+<div class="panel">
+<h2>Dashboard</h2>
+<div class="stat">
+<div>Total sesi<strong id="totalSessions">0</strong></div>
+<div>Total modal<strong id="totalIn">Rp0</strong></div>
+<div>Total kembali<strong id="totalBack">Rp0</strong></div>
+<div>Selisih catatan<strong id="totalDiff">Rp0</strong></div>
+</div>
+<p class="muted">Statistik ini hanya merangkum catatan yang dimasukkan. Tidak memprediksi hasil permainan.</p>
+<button onclick="loadAll()">Refresh data</button>
+</div>
 </section>
-<section id="record" class="page hidden panel"><h2>Catat sesi</h2>
-<label>Game</label><select id="game"></select>
-<div class="row"><div><label>Modal / pengeluaran (Rp)</label><input id="cost" type="number" min="0" inputmode="numeric" placeholder="50000"></div><div><label>Hasil kembali (Rp)</label><input id="back" type="number" min="0" inputmode="numeric" placeholder="0"></div></div>
-<label>Catatan (opsional)</label><textarea id="note" placeholder="Catatan singkat"></textarea>
-<button class="btn primary" onclick="saveSession()">Simpan sesi</button><p id="recordmsg" class="status"></p></section>
-<section id="games" class="page hidden panel"><h2>Katalog game</h2><p class="muted">Daftar untuk mengelompokkan catatan. Nama game tidak menunjukkan peluang menang.</p><div id="gamelist"></div></section>
-<section id="history" class="page hidden panel"><h2>Riwayat sesi</h2><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Game</th><th>Modal</th><th>Kembali</th><th>Selisih</th></tr></thead><tbody id="historyRows"></tbody></table></div><button class="btn" onclick="loadData()">Muat ulang</button><button class="btn" onclick="exportCSV()">Ekspor CSV</button></section>
-<section id="admin" class="page hidden panel"><h2>Pengelolaan katalog admin</h2><p class="muted">Hanya email yang dimasukkan ke tabel slot_admins melalui SQL yang dapat mengelola daftar.</p><label>Nama game baru</label><input id="newgame" placeholder="Nama game"><button class="btn primary" onclick="addGame()">Tambah game</button><p id="adminmsg" class="status"></p></section>
-<div class="notice">Gunakan hanya uang hiburan yang sanggup hilang. Jangan gunakan uang kebutuhan, pinjaman, atau dana darurat. Rasio kembali di sini hanya berdasarkan catatan pengguna, bukan RTP aktual.</div>
+
+<section id="record" class="page hidden">
+<div class="panel">
+<h2>Catat sesi</h2>
+<label>Game</label>
+<select id="gameSelect"></select>
+<label>Jumlah modal</label>
+<input id="amountIn" type="number" min="0" placeholder="Contoh: 50000">
+<label>Jumlah kembali</label>
+<input id="amountBack" type="number" min="0" placeholder="Contoh: 30000">
+<label>Catatan</label>
+<textarea id="note" placeholder="Catatan sesi (opsional)"></textarea>
+<button class="primary" onclick="saveSession()">Simpan sesi</button>
+<p id="recordMsg" class="status"></p>
+</div>
 </section>
-<footer>AI SLOT ANALYZER PRO V5 • Catatan pribadi, bukan alat prediksi.</footer>
+
+<section id="games" class="page hidden">
+<div class="panel">
+<h2>Daftar game</h2>
+<div id="gameList">Memuat...</div>
+</div>
+</section>
+
+<section id="history" class="page hidden">
+<div class="panel">
+<h2>Riwayat sesi</h2>
+<button onclick="exportCSV()">Ekspor CSV</button>
+<div id="historyList"></div>
+</div>
+</section>
+
+<section id="web" class="page hidden">
+<div class="panel">
+<h2>Google & Browser PRO</h2>
+<p class="muted">Masukkan alamat website atau lakukan pencarian Google.</p>
+<input id="browserAddress" type="text" placeholder="Cari Google atau masukkan alamat website">
+<div>
+<button class="primary" onclick="googleSearch()">Cari Google</button>
+<button onclick="goAddress()">Buka alamat</button>
+</div>
+<div>
+<button onclick="browserBack()">Kembali</button>
+<button onclick="browserForward()">Maju</button>
+<button onclick="browserReload()">Muat ulang</button>
+<button onclick="openExternal()">Buka di Chrome</button>
+</div>
+<p id="browserStatus" class="status">Siap digunakan.</p>
+<iframe id="browserFrame" title="Browser dalam aplikasi"
+sandbox="allow-forms allow-scripts allow-popups allow-popups-to-escape-sandbox"
+referrerpolicy="no-referrer"></iframe>
+<h3>Situs favorit</h3>
+<button onclick="addBookmark()">Simpan alamat saat ini</button>
+<div id="bookmarkList"></div>
+<h3>Riwayat browser aplikasi</h3>
+<div id="browserHistory"></div>
+<p class="muted">Sebagian website menolak ditampilkan di dalam iframe. Gunakan tombol Buka di Chrome jika halaman tidak dapat dimuat. Riwayat ini hanya mencatat alamat yang dibuka melalui fitur ini.</p>
+</div>
+</section>
+
+<section id="admin" class="page hidden">
+<div class="panel">
+<h2>Area Admin</h2>
+<input id="newGame" placeholder="Nama game baru">
+<button class="primary" onclick="addGame()">Tambah game</button>
+<p id="adminMsg" class="status"></p>
+</div>
+</section>
+</div>
 </main>
-<script>
-const SUPABASE_URL='https://donxltadyqyrfyryczup.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_ZZX5wvG9IWx-EUf6gLjrbg_I19GzBNg';
-let sb=null,user=null,isAdmin=false,games=[],sessions=[];
-const $=id=>document.getElementById(id), money=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
-function init(){if(SUPABASE_URL.startsWith('ISI_')||SUPABASE_ANON_KEY.startsWith('ISI_')){$('authmsg').textContent='Isi SUPABASE_URL dan SUPABASE_ANON_KEY di index.html setelah menjalankan schema.sql.';return}sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);sb.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;afterLogin()}});sb.auth.onAuthStateChange((_e,s)=>{if(s){user=s.user;afterLogin()}else{user=null;$('auth').classList.remove('hidden');$('app').classList.add('hidden')}})}
-async function signIn(){if(!sb)return alert('Supabase belum dikonfigurasi.');let {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('authmsg').textContent=error?error.message:'Login berhasil.'}
-async function signUp(){if(!sb)return alert('Supabase belum dikonfigurasi.');let {error}=await sb.auth.signUp({email:$('email').value.trim(),password:$('password').value});$('authmsg').textContent=error?error.message:'Pendaftaran dikirim. Periksa email jika konfirmasi diaktifkan.'}
-async function signOut(){await sb.auth.signOut()}
-async function afterLogin(){$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=user.email;$('role').textContent='Akun pengguna';let {data}=await sb.from('slot_admins').select('user_id').eq('user_id',user.id).maybeSingle();isAdmin=!!data;$('adminTab').classList.toggle('hidden',!isAdmin);$('role').textContent=isAdmin?'Admin katalog':'Pengguna';await loadData()}
-function tab(id,button){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));button.classList.add('active')}
-async function loadData(){if(!sb||!user)return;let [g,s]=await Promise.all([sb.from('slot_games').select('*').eq('active',true).order('name'),sb.from('slot_sessions').select('*').order('created_at',{ascending:false})]);if(g.error||s.error){alert((g.error||s.error).message);return}games=g.data||[];sessions=s.data||[];render()}
-function render(){ $('game').innerHTML=games.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('gamelist').innerHTML=games.map(x=>`<div class="panel" style="margin:8px 0">${esc(x.name)}</div>`).join('');let total=sessions.reduce((a,x)=>a+Number(x.amount_in),0),back=sessions.reduce((a,x)=>a+Number(x.amount_back),0);$('n').textContent=sessions.length;$('spent').textContent=money(total);$('returned').textContent=money(back);$('net').textContent=money(back-total);$('net').className=back-total<0?'bad':'';let rows=games.map(g=>{let a=sessions.filter(s=>s.game_id===g.id),c=a.reduce((v,s)=>v+Number(s.amount_in),0),b=a.reduce((v,s)=>v+Number(s.amount_back),0);return `<tr><td>${esc(g.name)}</td><td>${a.length}</td><td>${money(c)}</td><td>${money(b)}</td><td class="${b-c<0?'bad':'good'}">${money(b-c)}</td></tr>`}).join('');$('stats').innerHTML=rows||'<tr><td colspan="5">Belum ada game atau catatan.</td></tr>';$('historyRows').innerHTML=sessions.map(s=>`<tr><td>${new Date(s.created_at).toLocaleString('id-ID')}</td><td>${esc(games.find(g=>g.id===s.game_id)?.name||'Game')}</td><td>${money(s.amount_in)}</td><td>${money(s.amount_back)}</td><td>${money(Number(s.amount_back)-Number(s.amount_in))}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada catatan.</td></tr>'}
-async function saveSession(){let amount_in=Number($('cost').value),amount_back=Number($('back').value),game_id=$('game').value;if(!game_id||!Number.isFinite(amount_in)||!Number.isFinite(amount_back)||amount_in<0||amount_back<0)return alert('Isi game dan nominal dengan benar.');let {error}=await sb.from('slot_sessions').insert({user_id:user.id,game_id,amount_in,amount_back,note:$('note').value.trim()});$('recordmsg').textContent=error?error.message:'Catatan tersimpan online.';if(!error){$('cost').value='';$('back').value='';$('note').value='';await loadData()}}
-async function addGame(){if(!isAdmin)return;let name=$('newgame').value.trim();if(!name)return;let {error}=await sb.from('slot_games').insert({name,active:true});$('adminmsg').textContent=error?error.message:'Game ditambahkan.';if(!error){$('newgame').value='';await loadData()}}
-function exportCSV(){let lines=[['tanggal','game','modal','kembali','selisih'],...sessions.map(s=>[s.created_at,games.find(g=>g.id===s.game_id)?.name||'',s.amount_in,s.amount_back,Number(s.amount_back)-Number(s.amount_in)])];let csv=lines.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='riwayat-slot.csv';a.click();URL.revokeObjectURL(a.href)}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-init();
-</script>
 
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js", {
-      scope: "./"
-    })
-    .then(() => console.log("Service Worker aktif"))
-    .catch(err => console.error("Gagal:", err));
-  });
+const SUPABASE_URL="https://donxltadyqyrfyryczup.supabase.co";
+const SUPABASE_KEY="sb_publishable_ZZX5wvG9IWx-EUf6gLjrbg_I19GzBNg";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let isAdmin=false;
+let games=[];
+let sessions=[];
+let browserUrls=[];
+let browserIndex=-1;
+let currentBrowserUrl="";
+
+const $=id=>document.getElementById(id);
+const rupiah=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+
+async function login(){
+ const {data,error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+ if(error){$("authMsg").textContent=error.message;return}
+ await enterApp(data.user);
+}
+
+async function register(){
+ const {error}=await db.auth.signUp({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+ $("authMsg").textContent=error?error.message:"Pendaftaran berhasil. Silakan login jika akun sudah dikonfirmasi.";
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+async function enterApp(user){
+ currentUser=user;
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("welcome").textContent="Login: "+user.email;
+
+ const {data}=await db.from("slot_admins")
+  .select("user_id").eq("user_id",user.id).maybeSingle();
+
+ isAdmin=!!data;
+ if(isAdmin)$("adminTab").classList.remove("hidden");
+ await loadAll();
+}
+
+async function loadAll(){
+ if(!currentUser)return;
+
+ const [g,s]=await Promise.all([
+  db.from("slot_games").select("id,name,active").order("name"),
+  db.from("slot_sessions")
+   .select("id,user_id,game_id,amount_in,amount_back,note,created_at")
+   .order("created_at",{ascending:false})
+ ]);
+
+ if(g.error){alert("Game: "+g.error.message);return}
+ if(s.error){alert("Riwayat: "+s.error.message);return}
+
+ games=g.data||[];
+ sessions=s.data||[];
+ renderAll();
+}
+
+function renderAll(){
+ $("gameSelect").innerHTML=games.filter(g=>g.active).map(g=>
+  `<option value="${g.id}">${escapeHTML(g.name)}</option>`
+ ).join("");
+
+ $("gameList").innerHTML=games.map(g=>`
+  <div class="item">
+   <b>${escapeHTML(g.name)}</b>
+   <span class="muted">${g.active?"Aktif":"Nonaktif"}</span>
+   ${isAdmin?`<button onclick="toggleGame('${g.id}',${!g.active})">${g.active?"Nonaktifkan":"Aktifkan"}</button>`:""}
+  </div>`).join("")||"Belum ada game.";
+
+ const totalIn=sessions.reduce((a,s)=>a+Number(s.amount_in),0);
+ const totalBack=sessions.reduce((a,s)=>a+Number(s.amount_back),0);
+
+ $("totalSessions").textContent=sessions.length;
+ $("totalIn").textContent=rupiah(totalIn);
+ $("totalBack").textContent=rupiah(totalBack);
+ $("totalDiff").textContent=rupiah(totalBack-totalIn);
+
+ $("historyList").innerHTML=sessions.map(s=>{
+  const game=games.find(g=>g.id===s.game_id);
+  return `<div class="item">
+   <b>${escapeHTML(game?.name||"Game tidak tersedia")}</b>
+   <p>Modal: ${rupiah(s.amount_in)} | Kembali: ${rupiah(s.amount_back)}</p>
+   <p>Selisih catatan: ${rupiah(Number(s.amount_back)-Number(s.amount_in))}</p>
+   <p class="muted">${new Date(s.created_at).toLocaleString("id-ID")}</p>
+   <p>${escapeHTML(s.note||"")}</p>
+  </div>`;
+ }).join("")||"Belum ada riwayat.";
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function saveSession(){
+ const amountIn=Number($("amountIn").value);
+ const amountBack=Number($("amountBack").value);
+ if(!Number.isFinite(amountIn)||!Number.isFinite(amountBack)||amountIn<0||amountBack<0){
+  $("recordMsg").textContent="Masukkan jumlah yang benar.";
+  return;
+ }
+ const {error}=await db.from("slot_sessions").insert({
+  user_id:currentUser.id,
+  game_id:$("gameSelect").value||null,
+  amount_in:amountIn,
+  amount_back:amountBack,
+  note:$("note").value.trim()
+ });
+ if(error){$("recordMsg").textContent=error.message;return}
+ $("recordMsg").textContent="Sesi berhasil disimpan.";
+ $("amountIn").value="";
+ $("amountBack").value="";
+ $("note").value="";
+ await loadAll();
+}
+
+async function addGame(){
+ if(!isAdmin)return;
+ const name=$("newGame").value.trim();
+ if(!name){$("adminMsg").textContent="Masukkan nama game.";return}
+ const {error}=await db.from("slot_games").insert({name});
+ $("adminMsg").textContent=error?error.message:"Game berhasil ditambahkan.";
+ if(!error){$("newGame").value="";await loadAll()}
+}
+
+async function toggleGame(id,active){
+ if(!isAdmin)return;
+ const {error}=await db.from("slot_games").update({active}).eq("id",id);
+ if(error){alert(error.message);return}
+ await loadAll();
+}
+
+function exportCSV(){
+ const rows=[["Game","Modal","Kembali","Catatan","Tanggal"]];
+ sessions.forEach(s=>{
+  const g=games.find(x=>x.id===s.game_id);
+  rows.push([g?.name||"",s.amount_in,s.amount_back,s.note||"",s.created_at]);
+ });
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv"}));
+ a.download="riwayat-sesi.csv";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ if(id==="web")renderBrowserData();
+}
+
+function normalizeUrl(value){
+ value=value.trim();
+ if(!value)return "";
+ if(!/^https?:\/\//i.test(value))value="https://"+value;
+ try{
+  const url=new URL(value);
+  if(!["http:","https:"].includes(url.protocol))return "";
+  return url.href;
+ }catch(e){return ""}
+}
+
+function navigateBrowser(url,save=true){
+ url=normalizeUrl(url);
+ if(!url){$("browserStatus").textContent="Alamat tidak valid.";return}
+ currentBrowserUrl=url;
+ $("browserAddress").value=url;
+ $("browserFrame").src=url;
+ $("browserStatus").textContent="Memuat: "+url;
+
+ if(save){
+  browserUrls=browserUrls.slice(0,browserIndex+1);
+  browserUrls.push(url);
+  browserIndex=browserUrls.length-1;
+  let h=JSON.parse(localStorage.getItem("slotBrowserHistory")||"[]");
+  h.unshift(url);
+  localStorage.setItem("slotBrowserHistory",JSON.stringify([...new Set(h)].slice(0,30)));
+  renderBrowserData();
+ }
+}
+
+function googleSearch(){
+ const q=$("browserAddress").value.trim();
+ if(!q){$("browserStatus").textContent="Masukkan kata pencarian.";return}
+ navigateBrowser("https://www.google.com/search?q="+encodeURIComponent(q));
+}
+
+function goAddress(){navigateBrowser($("browserAddress").value)}
+
+function browserBack(){
+ if(browserIndex>0){
+  browserIndex--;
+  navigateBrowser(browserUrls[browserIndex],false);
+ }else $("browserStatus").textContent="Tidak ada halaman sebelumnya.";
+}
+
+function browserForward(){
+ if(browserIndex<browserUrls.length-1){
+  browserIndex++;
+  navigateBrowser(browserUrls[browserIndex],false);
+ }else $("browserStatus").textContent="Tidak ada halaman berikutnya.";
+}
+
+function browserReload(){
+ if(currentBrowserUrl)$("browserFrame").src=currentBrowserUrl;
+}
+
+function openExternal(){
+ if(!currentBrowserUrl)return;
+ window.open(currentBrowserUrl,"_blank","noopener,noreferrer");
+}
+
+function addBookmark(){
+ if(!currentBrowserUrl)return;
+ let b=JSON.parse(localStorage.getItem("slotBrowserBookmarks")||"[]");
+ if(!b.includes(currentBrowserUrl))b.unshift(currentBrowserUrl);
+ localStorage.setItem("slotBrowserBookmarks",JSON.stringify(b.slice(0,20)));
+ renderBrowserData();
+}
+
+function renderBrowserData(){
+ const b=JSON.parse(localStorage.getItem("slotBrowserBookmarks")||"[]");
+ const h=JSON.parse(localStorage.getItem("slotBrowserHistory")||"[]");
+ $("bookmarkList").innerHTML=b.map(url=>
+  `<div class="item"><a href="#" onclick="navigateBrowser('${encodeURIComponent(url)}'.replace(/%3A/gi,':').replace(/%2F/gi,'/'));return false">${escapeHTML(url)}</a></div>`
+ ).join("")||"<p class='muted'>Belum ada favorit.</p>";
+ $("browserHistory").innerHTML=h.slice(0,15).map(url=>
+  `<div class="item"><button onclick="navigateBrowser(decodeURIComponent('${encodeURIComponent(url)}'))">Buka</button>${escapeHTML(url)}</div>`
+ ).join("")||"<p class='muted'>Belum ada riwayat.</p>";
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session)enterApp(data.session.user);
+});
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(console.error);
+ });
 }
 </script>
 </body>
